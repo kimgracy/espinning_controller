@@ -22,7 +22,7 @@ const float MM_PER_REV    = 2.0;      // linear travel per revolution
 
 // Automatic dispense parameters
 const float SYRINGE_ID_MM      = 12.5;    // mm
-const float TARGET_FLOW_ML_HR  = 1.0;     // mL/hr
+const float TARGET_FLOW_ML_HR  = 10.0;     // mL/hr
 const float TARGET_VOLUME_UL   = 5000.0;  // 5.0 mL
 const bool  FORWARD            = true
 ;

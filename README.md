@@ -1,130 +1,100 @@
 # ESPinning Syringe Pump Controller
 
-Arduino UNO와 TB6600 스테퍼 드라이버를 이용한 자동 정밀 시린지 펌프
-컨트롤러입니다. 전원을 인가하거나 Arduino를 리셋하면 하드코딩된 조건으로
+Syringe Pump Controller using Arduino UNO & TB6600 Stepper Driver.
+
+Arduino UNO와 TB6600 스테퍼 드라이버를 이용한 자동 정밀 시린지 펌프 컨트롤러.
+전원을 인가하거나 Arduino를 리셋하면 
 한 번 토출하고 정지합니다.
 
 ## 하드웨어
 
 - Arduino UNO
-- TB6600 스테퍼 모터 드라이버
-- 42BYGH40 스테퍼 모터
-- 2 mm/rev 리드스크루
-- 외부 24 V DC, 3 A 이상 전원 공급 장치
-- 시린지 및 직선 이송 구조
-- 3단자 ON-ON SPDT 토글 스위치
+- TB6600 Stepper Motor Driver
+- 42BYGH40 Stepper Motor
+- 2 mm/rev Lead Screw
+- External 24 V DC Power Supply
+- 3단자 ON-ON SPDT Toggle Switch
 
-## 스케치
+## Sketch
 
-Arduino IDE에서 다음 파일을 엽니다.
+Open the following files from Arduino IDE.
 
 ```text
 tb6600_pump_serial_input/tb_6600_pump_serial_input.ino
 tb6600_pump_serial_input_switch/tb6600_pump_serial_input_switch.ino
 ```
 
-- `tb_6600_pump_serial_input.ino`: 토글 스위치가 없는 자동 실행 버전
-- `tb6600_pump_serial_input_switch.ino`: D7 RUN/PAUSE 토글 스위치 버전
+- `tb_6600_pump_serial_input.ino`: Without toggle switch
+- `tb6600_pump_serial_input_switch.ino`: With toggle switch
 
-현재 자동 토출 설정은 다음과 같습니다.
-
+260806 PVDF spinning parameters:
 ```cpp
-const float SYRINGE_ID_MM      = 12.5;    // mm
+const float SYRINGE_ID_MM      = 4.96;    // mm
 const float TARGET_FLOW_ML_HR  = 1.0;     // mL/hr
-const float TARGET_VOLUME_UL   = 5000.0;  // 5.0 mL
 const bool  FORWARD            = true;
 ```
 
-`TARGET_FLOW_ML_HR`에는 원하는 유량을 mL/hr 단위로 직접 입력합니다. 현재
-설정에서는 5 mL를 1 mL/hr로 토출하므로 예상 동작 시간은 약 5시간입니다.
+Parameter can be changed using the pump parameters.
 
-## Arduino UNO ↔ TB6600 배선
+## Arduino UNO ↔ TB6600 Wiring
 
-이 스케치는 공통 애노드 방식의 신호 배선을 사용합니다.
+This sketch uses a **common anode** signal wiring method.
 
-| TB6600 | Arduino UNO | 기능 |
+| TB6600 | Arduino UNO | Function |
 |---|---|---|
-| `PUL+` | `5V` | 스텝 입력 공통 양극 |
-| `PUL-` | `D2` | 스텝 펄스 |
-| `DIR+` | `5V` | 방향 입력 공통 양극 |
-| `DIR-` | `D3` | 회전 방향 |
-| `ENA+` | `5V` | 활성화 입력 공통 양극 |
-| `ENA-` | `D4` | 드라이버 활성화 |
-| 토글 스위치 `COM` | `D7` | RUN/PAUSE 입력 |
-| 토글 스위치 한쪽 외부 단자 | `GND` | RUN 위치에서 D7을 LOW로 연결 |
-| `VCC` | 외부 전원 `+24V` | 모터 구동 전원 |
-| `GND` | 외부 전원 `0V` | 모터 전원 반환 |
-| `A+`, `A-` | 모터 코일 한 쌍 | 모터 A상 |
-| `B+`, `B-` | 모터의 다른 코일 쌍 | 모터 B상 |
+| `PUL+` | `5V` | Common anode for step input |
+| `PUL-` | `D2` | Step pulse |
+| `DIR+` | `5V` | Common anode for direction input |
+| `DIR-` | `D3` | Rotation direction |
+| `ENA+` | `5V` | Common anode for activation input |
+| `ENA-` | `D4` | Driver activation |
+| Toggle Switch `COM` | `D10` | RUN/PAUSE input |
+| Toggle Switch External Terminal | `GND` | Connect to D7 LOW at RUN position |
+| `VCC` | External Power `+24V` | Motor drive power |
+| `GND` | External Power `0V` | Motor power return |
+| `A+`, `A-` | Motor Coil Pair | Motor Phase A |
+| `B+`, `B-` | Motor Other Coil Pair | Motor Phase B |
 
-모터 배선 색상은 제조사에 따라 다르므로 멀티미터의 저항 또는 연속성
-측정으로 두 코일 쌍을 확인합니다.
+*Note: Motor wiring colors vary by manufacturer. Use a multimeter to measure resistance or continuity to identify the two coil pairs.*
 
-토글 스위치는 가운데 `COM` 단자를 D7에 연결하고, 원하는 RUN 방향에
-해당하는 바깥 단자 하나를 Arduino GND에 연결합니다. 나머지 바깥 단자는
-사용하지 않습니다. 단자 배열은 제품마다 다를 수 있으므로 전원을 끈
-상태에서 멀티미터 연속성 측정으로 COM과 RUN 위치에서 연결되는 단자를
-확인하십시오. Arduino의 내부 풀업 저항을 사용하므로 외부 저항은 필요하지
-않습니다.
+The toggle switch should be connected with its center `COM` terminal to `D10`, and one of the outer terminals corresponding to the desired RUN position to the Arduino `GND`. The other outer terminal remains unused. Since terminal arrangements may vary by product, use a multimeter to check continuity between `COM` and the RUN position with the power off. Since the Arduino's internal pull-up resistors are used, no external resistors are required.
 
-사진 속 스위치에는 `2A 125VAC`가 표시되어 있지만 DC 차단 정격은 확인되지
-않았습니다. 이 스위치로 24 V 모터 전원이나 AC 상용 전원을 직접
-개폐하지 마십시오. 실제 전원 차단에는 부하 전압과 DC 전류에 맞는 별도
-스위치, 릴레이 또는 비상 정지 장치를 사용해야 합니다.
+> In common anode wiring, `enableDriver()` is configured as `LOW=enable`, `HIGH=disable`. Since the ENA polarity can vary depending on the TB6600 compatible product, verify the actual driver input polarity first if the motor does not activate.
 
-> 공통 애노드 배선에서 `enableDriver()`는 `LOW=enable`, `HIGH=disable`로
-> 설정되어 있습니다. TB6600 호환 제품마다 ENA 극성이 다를 수 있으므로
-> 모터가 활성화되지 않으면 실제 드라이버 입력 극성을 먼저 확인하십시오.
+## TB6600 DIP Settings
 
-## TB6600 DIP 설정
+Settings are based on the TB6600 compatible driver table shown in the photo. Change the switches while the power is OFF.
 
-사진에 표시된 TB6600 호환 드라이버 표를 기준으로 합니다. 전원을 끈
-상태에서 스위치를 변경하십시오.
-
-| 목적 | SW1 | SW2 | SW3 |
+| Purpose | SW1 | SW2 | SW3 |
 |---|---|---|---|
-| 1/32 마이크로스텝, 6400 pulse/rev | OFF | OFF | OFF |
+| 1/32 Microstep, 6400 pulse/rev | OFF | OFF | OFF |
 
-| 설정 전류 | 피크 전류 | SW4 | SW5 | SW6 |
+| Set Current | Peak Current | SW4 | SW5 | SW6 |
 |---:|---:|---|---|---|
 | 1.5 A | 1.7 A PK | ON | ON | OFF |
 | 2.0 A | 2.2 A PK | ON | OFF | OFF |
 
-모터 명판 또는 데이터시트의 상전류 정격을 넘기지 마십시오. 세부 모델을
-모르면 1.5 A에서 시험을 시작하는 것이 안전합니다.
+Do not exceed the rated current of the motor from the nameplate or datasheet. If the specific model is unknown, it is safer to start testing at 1.5 A.
 
-## 동작 방식
+## Operational Logic
 
-1. `setup()`에서 PUL, DIR, ENA 핀을 출력으로 초기화합니다.
-2. 시린지 내경으로 단면적과 1 µL당 필요한 스텝 수를 계산합니다.
-3. mL/hr 유량을 초당 스텝 수와 펄스 간격으로 변환합니다.
-4. 목표 부피에 필요한 총 스텝 수만큼 TB6600에 펄스를 출력합니다.
-5. 토글 스위치가 OFF이면 TB6600을 비활성화하고 토출을 일시정지합니다.
-6. 스위치를 ON으로 되돌리면 남은 스텝부터 토출을 재개합니다.
-7. 토출 완료 후 드라이버를 비활성화합니다.
-8. `loop()`는 비어 있으므로 전원 인가 또는 리셋마다 한 번만 동작합니다.
+1. `setup()` initializes the PUL, DIR, and ENA pins as outputs.
+2. The cross-sectional area and the number of steps required per 1 µL are calculated based on the syringe's inner diameter.
+3. The mL/hr flow rate is converted into steps per second and pulse intervals.
+4. The TB6600 outputs pulses for the total number of steps required for the target volume.
+5. If the toggle switch is OFF, the TB6600 is disabled and dispensing is paused.
+6. If the switch is flipped back to ON, dispensing resumes from the remaining steps.
+7. The driver is disabled after dispensing is complete.
+8. Since `loop()` is empty, the operation runs only once per power-on or reset.
 
-긴 펄스 간격은 `delayLongMicroseconds()`가 밀리초와 마이크로초로 나누어
-처리하므로 1 mL/hr와 같은 저유량에서도 UNO의 `delayMicroseconds()` 범위를
-넘지 않습니다.
+For long pulse intervals, the `delayLongMicroseconds()` function handles the duration by splitting it into milliseconds and microseconds, ensuring it does not exceed the Arduino UNO's `delayMicroseconds()` limit even at low flow rates such as 1 mL/hr.
 
-## 업로드 및 확인
+## Upload and Verification
 
-1. Arduino IDE에서 보드를 **Arduino UNO**로 선택합니다.
-2. 연결된 포트를 선택하고 스케치를 업로드합니다.
-3. TB6600 모터 전원을 연결합니다.
-4. 토글 스위치를 RUN 위치로 전환합니다.
-5. 전원을 인가하거나 Arduino를 리셋하여 자동 토출을 시작합니다.
-6. 토출 중 스위치를 반대 위치로 전환하면 일시정지되고, RUN으로
-   되돌리면 이어서 진행합니다.
-7. 필요한 경우 115200 baud 시리얼 모니터에서 계산값과 진행 정보를
-   확인합니다. 시리얼 입력은 사용하지 않습니다.
-
-## 안전 주의
-
-- TB6600 모터 전원은 Arduino 5 V 핀에서 공급하지 마십시오.
-- 모터 전원을 켠 상태에서 모터 배선을 연결하거나 분리하지 마십시오.
-- 실제 장비에는 리미트 스위치와 비상 정지 회로를 추가하는 것이 좋습니다.
-- 현재 스케치에는 홈 센서, 이동 한계 감지 및 중간 정지 기능이 없습니다.
-- 실제 유량은 시린지 내경 오차, 백래시, 플런저 마찰 및 튜브 압력의 영향을
-  받으므로 사용 전 질량 또는 부피 측정으로 교정하십시오.
+1. Select **Arduino UNO** as the board in the Arduino IDE.
+2. Select the connected port and upload the sketch.
+3. Connect the TB6600 motor power.
+4. Switch the toggle switch to the RUN position.
+5. Apply power or reset the Arduino to start automatic dispensing.
+6. Switching the toggle switch to the opposite position during dispensing will pause it; switching it back to RUN will resume from where it left off.
+7. If necessary, check the calculated values and progress information on the Serial Monitor (115200 baud). Serial input is not supported.

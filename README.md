@@ -2,7 +2,7 @@
 
 Syringe Pump Controller using Arduino UNO & TB6600 Stepper Driver.
 
-## 하드웨어
+## Hardware
 
 - Arduino UNO
 - TB6600 Stepper Motor Driver

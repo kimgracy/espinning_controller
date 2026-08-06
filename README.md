@@ -2,10 +2,6 @@
 
 Syringe Pump Controller using Arduino UNO & TB6600 Stepper Driver.
 
-Arduino UNO와 TB6600 스테퍼 드라이버를 이용한 자동 정밀 시린지 펌프 컨트롤러.
-전원을 인가하거나 Arduino를 리셋하면 
-한 번 토출하고 정지합니다.
-
 ## 하드웨어
 
 - Arduino UNO

@@ -1,4 +1,4 @@
-# ESPinning Syringe Pump Controller
+# ESpinning Syringe Pump Controller
 
 Syringe Pump Controller using Arduino UNO & TB6600 Stepper Driver.
 
@@ -9,7 +9,7 @@ Syringe Pump Controller using Arduino UNO & TB6600 Stepper Driver.
 - 42BYGH40 Stepper Motor
 - 2 mm/rev Lead Screw
 - External 24 V DC Power Supply
-- 3단자 ON-ON SPDT Toggle Switch
+- 3 Way ON-ON SPDT Toggle Switch
 
 ## Sketch
 
@@ -93,4 +93,4 @@ For long pulse intervals, the `delayLongMicroseconds()` function handles the dur
 4. Switch the toggle switch to the RUN position.
 5. Apply power or reset the Arduino to start automatic dispensing.
 6. Switching the toggle switch to the opposite position during dispensing will pause it; switching it back to RUN will resume from where it left off.
-7. If necessary, check the calculated values and progress information on the Serial Monitor (115200 baud). Serial input is not supported.
+7. If necessary, check the calculated values and progress information on the Serial Monitor.
